@@ -1,0 +1,154 @@
+/*
+ * Design tokens.
+ * Breakpoints (use literal values in @media, mobile-first with min-width):
+ *   sm 640px · md 768px · lg 1024px · xl 1280px
+ */
+:root {
+  /* Colours */
+  --color-bg: #f4f7f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef3f0;
+  --color-border: #e3e8e5;
+  --color-text: #14201a;
+  --color-text-muted: #5f6f66;
+  --color-primary: #14532d;
+  --color-primary-strong: #0e3d20;
+  --color-primary-soft: #e6efe8;
+  --color-primary-contrast: #ffffff;
+  /* Top header bar: the deepest green from the logo's hue, so the white logo stands out. */
+  --color-header: #14532d;
+  --color-header-text: #ffffff;
+  --color-success: #0aa44a;
+  --color-warning: #f3b33d;
+  --color-danger: #d93a3a;
+  --color-rating: #f3c03d;
+  --color-overlay: rgb(10 20 15 / 55%);
+  --color-on-primary-hover: rgb(255 255 255 / 16%);
+  --color-hero-start: #14532d;
+  --color-hero-end: #0b2e19;
+  --color-aurora-base-start: #021f10;
+  --color-aurora-base-end: #04612b;
+  --color-aurora-green: #0aa44a;
+  --color-aurora-teal: #1fd1b0;
+  --color-aurora-lime: #a6e85c;
+  --color-search-match: #fff1b8;
+  --color-hero-glass: rgb(255 255 255 / 16%);
+  --color-hero-glass-border: rgb(255 255 255 / 32%);
+  --color-hero-spotlight: rgb(235 255 240 / 55%);
+  --color-footer-bar: #181818;
+  --color-footer-bar-text: #ffffff;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 56px;
+  --space-12: 64px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-family-base: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+  --font-size-3xl: 36px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgb(16 40 26 / 8%);
+  --shadow-md: 0 6px 18px rgb(16 40 26 / 10%);
+  --shadow-lg: 0 18px 40px rgb(16 40 26 / 16%);
+
+  /* Sizes */
+  --size-header-height: 64px;
+  /* The copyright line at the end of every page (plus the phone's safe area, if any). */
+  --size-footer-height: 44px;
+  --size-sidebar-width: 264px;
+  --size-content-max-width: 1280px;
+  --size-app-icon-sm: 48px;
+  --size-app-icon-md: 72px;
+  --size-app-icon-lg: 112px;
+  --size-icon: 22px;
+  --size-touch-target: 44px;
+  --size-control-sm: 36px;
+  --size-control-lg: 52px;
+  --size-hero-min-height: 160px;
+  --size-hero-min-height-wide: 220px;
+  --size-hero-art-width: 280px;
+  --size-hero-spotlight: 220px;
+  --size-hero-spotlight-blur: 56px;
+  /* Like the video player, less room for the Download button (and the gap above it) underneath. */
+  --size-wallpaper-preview-max-height: calc(
+    var(--size-video-player-max-height) - var(--size-control-lg) - var(--space-5)
+  );
+  --size-wallpaper-preview-max-height-phone: calc(
+    var(--size-video-player-max-height-phone) - var(--size-control-lg) - var(--space-5)
+  );
+  --size-dialog-max-width: 640px;
+  --size-dialog-max-width-lg: 960px;
+  /* A dialog that fits its content (a video or wallpaper) stays between these widths. */
+  --size-dialog-min-width-fit: 360px;
+  --size-dialog-max-width-fit: 1280px;
+  /* A dialog's title bar plus its bottom padding: what a video player leaves room for. */
+  --size-dialog-chrome-height: 112px;
+  /* As tall as the dialog allows (90dvh on phones), leaving room for the title bar. */
+  --size-video-player-max-height: calc(90dvh - var(--size-dialog-chrome-height));
+  /* Phones: the video dialog covers the screen below a small top gap, so the player can too. */
+  --size-video-player-max-height-phone: calc(
+    100dvh - var(--size-dialog-top-gap) - env(safe-area-inset-top) -
+      var(--size-dialog-chrome-height)
+  );
+  /* Gap left above a large dialog on phones, so the page behind still peeks through. */
+  --size-dialog-top-gap: 24px;
+  --size-game-frame-max-height: 70dvh;
+  /* On phones the game is never shorter than this. */
+  --size-game-frame-min-height-phone: 60dvh;
+  /* The game's icon in its preview dialog, when it has no cover picture. */
+  --size-game-preview: 240px;
+  --size-game-cover-max-height: min(50dvh, 460px);
+  --size-drawer-width: 300px;
+  --size-popover-width: 340px;
+  --size-dropdown-max-height: 320px;
+  --size-search-max-width: 480px;
+  --size-search-thumb: 44px;
+  --size-search-panel-max-height: 70vh;
+  /* The ring that covers the content area while a page loads. */
+  --size-loading-ring: 48px;
+  --size-loading-ring-stroke: 4px;
+
+  /* Z-index layers */
+  /* Above the page's content, below the sticky header. */
+  --z-page-loading: 5;
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-modal: 1000;
+  --z-toast: 1100;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
