@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Apps4all
 
 The Apps4all subscriber portal: games, videos and wallpapers for mobile-operator subscribers. It's a Vue 3 single-page app that replaces the old Apps4all site and keeps its addresses and storage keys, so old links and signed-in subscribers keep working.
@@ -123,3 +124,7 @@ The coding rules are in `CLAUDE.md` and `.claude/rules/`: the folder layout, nam
 
 - [VS Code](https://code.visualstudio.com/) with [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
 - Vue.js devtools for [Chromium browsers](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) or [Firefox](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/). `pnpm dev` also includes them in the page (`vite-plugin-vue-devtools`).
+=======
+# apps4all-vue
+New Apps4all content portal in Vue.js and TypeScript. The design has been revamped.
+>>>>>>> e55a8caebdeba1d1b5bef9cc77cd2cce5407ff24
