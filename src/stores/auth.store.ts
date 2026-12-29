@@ -6,13 +6,17 @@ import { toErrorMessage } from '@/services/http'
 import * as subscriptionApi from '@/services/subscription.api'
 import { useLocaleStore } from '@/stores/locale.store'
 import { extractUnsubscribeToken, normalizeAuthCode, sanitizeMsisdn } from '@/utils/auth-code'
+import { UNSUBSCRIBE_OUTCOME_KIND } from '@/types/subscription'
 import { getSiteContext } from '@/utils/site-context'
-import type { Subscriber } from '@/types/subscription'
+import type { Subscriber, UnsubscribeOutcome } from '@/types/subscription'
 
 type SessionStatus = 'unknown' | 'active' | 'inactive'
 
-/** `unsubscribed`: the operator ended the subscription. `signed-out`: this domain only clears the local session. */
-export type UnsubscribeOutcome = 'unsubscribed' | 'signed-out'
+/**
+ * Campaigns that always unsubscribe through the operator, without the domain list's `is_unsub`
+ * check, as on the old portal: ro.379.apps4all.vip isn't in the domain list at all.
+ */
+const ALWAYS_UNSUBSCRIBABLE_GCIDS = ['379']
 
 export const useAuthStore = defineStore('auth', () => {
   // Same storage keys as the old site, so existing subscribers stay signed in.
@@ -95,27 +99,34 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /** Unsubscribes when the operator allows it for this domain, otherwise only signs out locally. */
+  /**
+   * Asks the operator to end the subscription where this domain allows it (`is_unsub`, or a gcid
+   * in ALWAYS_UNSUBSCRIBABLE_GCIDS). Elsewhere the subscription stays active. `null` on failure.
+   */
   async function unsubscribe(): Promise<UnsubscribeOutcome | null> {
     isUnsubscribing.value = true
     errorMessage.value = null
     try {
       const siteContext = getSiteContext()
-      const domainSettings = await getDomainSettings(siteContext.domain)
-      if (!domainSettings?.allowsUnsubscribe) return 'signed-out'
+      if (!ALWAYS_UNSUBSCRIBABLE_GCIDS.includes(siteContext.gcid)) {
+        const domainSettings = await getDomainSettings(siteContext.domain)
+        if (!domainSettings?.allowsUnsubscribe) {
+          return { kind: UNSUBSCRIBE_OUTCOME_KIND.StillSubscribed }
+        }
+      }
 
-      const isUnsubscribed = await subscriptionApi.unsubscribe(
+      const unsubscribeOutcome = await subscriptionApi.unsubscribe(
         extractUnsubscribeToken(authCode.value),
         siteContext.gcid
       )
-      if (!isUnsubscribed) {
+      if (!unsubscribeOutcome) {
         errorMessage.value = useLocaleStore().t(
           'unsubscribe_failed',
           'Unsubscribe failed. Please try again later.'
         )
         return null
       }
-      return 'unsubscribed'
+      return unsubscribeOutcome
     } catch (error) {
       errorMessage.value = toErrorMessage(error)
       return null

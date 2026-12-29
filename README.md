@@ -60,7 +60,11 @@ Every page except the privacy policy and "Page not found" needs an active subscr
 
 Both checks call the subscription API's `/auth` endpoint (`src/services/subscription.api.ts`). The session lives in `localStorage` under the old site's keys (`userTokenID_a4all` and the others), and is checked again once per page load.
 
-Unsubscribing uses the operator's unsubscribe API when the domain's settings allow it. Otherwise it only signs the subscriber out.
+Unsubscribing calls the operator's unsubscribe API (`/unsub`) when the domain's settings allow it (`is_unsub`). gcid `379` always calls it, because its domain isn't in the domain list. Otherwise the subscriber is told their subscription is still active. The operator can answer in three ways:
+
+- **Unsubscribed.** The subscriber is signed out.
+- **Pending** (`202` or `Nonimmediate Unsub`). The app says a confirmation SMS will follow, and signs the subscriber out.
+- **SMS needed** (`data.redirect_url`). The app opens the `sms:` link with the message in capitals, and the subscriber stays signed in until they send it.
 
 ### Categories
 

@@ -1,12 +1,17 @@
 import { http } from '@/services/http'
+import { UNSUBSCRIBE_OUTCOME_KIND } from '@/types/subscription'
+import { toSmsComposerUrl } from '@/utils/sms-link'
 import type {
   Subscriber,
   SubscriptionStatusDto,
+  UnsubscribeOutcome,
   UnsubscribeResponseDto
 } from '@/types/subscription'
 
 const ACTIVE_STATUS = 'active'
 const UNSUBSCRIBE_SUCCESS_STATUS = 'success'
+/** Replies to a request the operator accepted but finishes later, confirming it by SMS. */
+const PENDING_UNSUBSCRIBE_MESSAGES = ['202', 'Nonimmediate Unsub']
 
 function subscriptionUrl(path: string): string {
   return `${import.meta.env.VITE_SUBSCRIPTION_API_BASE_URL}${path}`
@@ -43,11 +48,25 @@ export async function getSubscriberByMsisdn(
   return mapActiveSubscriber(statusDto, statusDto.token ?? '')
 }
 
-/** `true` when the operator confirmed the unsubscription. */
-export async function unsubscribe(unsubscribeToken: string, gcid: string): Promise<boolean> {
+/**
+ * What the operator did with the unsubscribe request; `null` when it refused it. A success reply
+ * may still need an SMS from the subscriber (`data.redirect_url`, only `sms:` links are accepted)
+ * or finish later (`202` / `Nonimmediate Unsub`).
+ */
+export async function unsubscribe(
+  unsubscribeToken: string,
+  gcid: string
+): Promise<UnsubscribeOutcome | null> {
   const responseBody = await http.post<UnsubscribeResponseDto>(subscriptionUrl('/unsub'), {
     token: unsubscribeToken,
     gid: gcid
   })
-  return responseBody.status === UNSUBSCRIBE_SUCCESS_STATUS
+  if (responseBody.status !== UNSUBSCRIBE_SUCCESS_STATUS) return null
+
+  const smsUrl = toSmsComposerUrl(responseBody.data?.redirect_url ?? '')
+  if (smsUrl) return { kind: UNSUBSCRIBE_OUTCOME_KIND.SmsConfirmation, smsUrl }
+  if (PENDING_UNSUBSCRIBE_MESSAGES.includes(String(responseBody.message ?? ''))) {
+    return { kind: UNSUBSCRIBE_OUTCOME_KIND.Pending }
+  }
+  return { kind: UNSUBSCRIBE_OUTCOME_KIND.Unsubscribed }
 }

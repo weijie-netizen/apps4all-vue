@@ -37,7 +37,10 @@ export const useCatalogStore = defineStore('catalog', () => {
   const isLoadingTrending = shallowRef(false)
   const isLoadingMediaHotPicks = shallowRef(false)
   const isLoadingHomeSections = shallowRef(false)
-  const errorMessage = shallowRef<string | null>(null)
+  /** One error per home section, so a failed list shows its error only in its own section. */
+  const gamesErrorMessage = shallowRef<string | null>(null)
+  const videosErrorMessage = shallowRef<string | null>(null)
+  const wallpapersErrorMessage = shallowRef<string | null>(null)
 
   /** Polish `nth` gateway subscribers get operator-specific titles from the `<key>_nth` translations. */
   const usesOperatorTitles = computed(
@@ -64,31 +67,30 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   async function fetchHomeSections(): Promise<void> {
     isLoadingHomeSections.value = true
-    errorMessage.value = null
+    gamesErrorMessage.value = null
     try {
       homeGames.value = await getGameHighlights(HOME_SECTION_SIZE)
     } catch (error) {
-      errorMessage.value = toErrorMessage(error)
+      gamesErrorMessage.value = toErrorMessage(error)
     } finally {
       isLoadingHomeSections.value = false
     }
   }
 
-  /** Video and wallpaper hot picks for the home page. */
+  /** Video and wallpaper hot picks for the home page; each list fails (and shows its error) on its own. */
   async function fetchMediaHotPicks(): Promise<void> {
     isLoadingMediaHotPicks.value = true
-    try {
-      const [fetchedVideos, fetchedWallpapers] = await Promise.all([
-        getCategoryHighlights(CATEGORY_SLUG.Video, HOME_SECTION_SIZE),
-        getCategoryHighlights(CATEGORY_SLUG.Wallpaper, HOME_WALLPAPER_POOL_SIZE)
-      ])
-      homeVideos.value = fetchedVideos
-      homeWallpapers.value = fetchedWallpapers
-    } catch (error) {
-      errorMessage.value = toErrorMessage(error)
-    } finally {
-      isLoadingMediaHotPicks.value = false
-    }
+    videosErrorMessage.value = null
+    wallpapersErrorMessage.value = null
+    const [videosResult, wallpapersResult] = await Promise.allSettled([
+      getCategoryHighlights(CATEGORY_SLUG.Video, HOME_SECTION_SIZE),
+      getCategoryHighlights(CATEGORY_SLUG.Wallpaper, HOME_WALLPAPER_POOL_SIZE)
+    ])
+    if (videosResult.status === 'fulfilled') homeVideos.value = videosResult.value
+    else videosErrorMessage.value = toErrorMessage(videosResult.reason)
+    if (wallpapersResult.status === 'fulfilled') homeWallpapers.value = wallpapersResult.value
+    else wallpapersErrorMessage.value = toErrorMessage(wallpapersResult.reason)
+    isLoadingMediaHotPicks.value = false
   }
 
   /** Reloads the trending suggestions; the last ones stay on screen until the new ones arrive. */
@@ -119,7 +121,9 @@ export const useCatalogStore = defineStore('catalog', () => {
     homeWallpapers.value = []
     isLoadingMediaHotPicks.value = false
     isLoadingHomeSections.value = false
-    errorMessage.value = null
+    gamesErrorMessage.value = null
+    videosErrorMessage.value = null
+    wallpapersErrorMessage.value = null
   }
 
   return {
@@ -130,7 +134,9 @@ export const useCatalogStore = defineStore('catalog', () => {
     isLoadingTrending,
     isLoadingMediaHotPicks,
     isLoadingHomeSections,
-    errorMessage,
+    gamesErrorMessage,
+    videosErrorMessage,
+    wallpapersErrorMessage,
     usesOperatorTitles,
     popularTitle,
     resolveCategoryTitle,

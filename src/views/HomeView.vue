@@ -20,7 +20,9 @@ const {
   homeWallpapers,
   isLoadingHomeSections,
   isLoadingMediaHotPicks,
-  errorMessage
+  gamesErrorMessage,
+  videosErrorMessage,
+  wallpapersErrorMessage
 } = storeToRefs(catalogStore)
 const {
   selectedWallpaperFormat,
@@ -86,7 +88,7 @@ void catalogStore.fetchMediaHotPicks()
       :content-items="homeGames"
       :view-more-location="gamesLocation"
       :is-loading="isLoadingHomeSections"
-      :error-message="errorMessage"
+      :error-message="gamesErrorMessage"
       layout="row"
     />
     <ContentSection
@@ -94,7 +96,7 @@ void catalogStore.fetchMediaHotPicks()
       :content-items="homeVideos"
       :view-more-location="videosLocation"
       :is-loading="isLoadingMediaHotPicks"
-      :error-message="errorMessage"
+      :error-message="videosErrorMessage"
       layout="row"
     />
     <ContentSection
@@ -102,7 +104,7 @@ void catalogStore.fetchMediaHotPicks()
       :content-items="shownHomeWallpapers"
       :view-more-location="wallpapersLocation"
       :is-loading="isLoadingMediaHotPicks"
-      :error-message="errorMessage"
+      :error-message="wallpapersErrorMessage"
       layout="row"
     >
       <template #toolbar>

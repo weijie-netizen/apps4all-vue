@@ -1,7 +1,7 @@
 import { useLocalStorage, useTextDirection } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, shallowRef, watch } from 'vue'
-import { i18n, switchLocale } from '@/locales'
+import { i18n, loadLocaleMessages, showLocale } from '@/locales'
 import {
   DEFAULT_LANGUAGE,
   detectDefaultLanguage,
@@ -14,18 +14,28 @@ import { resolveSubcategoryTitle, toSubcategoryTranslationKey } from '@/utils/su
 import type { TranslatedTitles } from '@/types/content'
 import type { LanguageCode, LanguageOption } from '@/types/locale'
 
+type TranslationsLoadResult = 'shown' | 'failed' | 'superseded'
+
 export const useLocaleStore = defineStore('locale', () => {
   const storedLanguage = useLocalStorage<string>(
     'pt_language',
     detectDefaultLanguage(navigator.language, getSiteContext().countryCode)
   )
   const isLoadingTranslations = shallowRef(false)
+  /**
+   * The language the text is actually in: English (built in) until the chosen language's file has
+   * loaded, and the previous language while a newer choice is still downloading or after it failed.
+   */
+  const shownLanguage = shallowRef<LanguageCode>(DEFAULT_LANGUAGE)
   const textDirection = useTextDirection()
+  /** Numbers each language load, so only the latest choice is shown when downloads finish out of order. */
+  let latestTranslationsRequestId = 0
 
+  /** The chosen language, saved for the next visit. */
   const language = computed<LanguageCode>(() =>
     isLanguageCode(storedLanguage.value) ? storedLanguage.value : DEFAULT_LANGUAGE
   )
-  const isRtl = computed(() => findLanguage(language.value)?.isRtl ?? false)
+  const isRtl = computed(() => findLanguage(shownLanguage.value)?.isRtl ?? false)
   /** Every language with a file in `src/locales`, so the menu offers all of them. */
   const offeredLanguages = computed<LanguageOption[]>(() => LANGUAGES)
   const currentLanguageName = computed(() => findLanguage(language.value)?.nativeName ?? '')
@@ -42,6 +52,15 @@ export const useLocaleStore = defineStore('locale', () => {
   watch(isRtl, (isRightToLeft) => (textDirection.value = isRightToLeft ? 'rtl' : 'ltr'), {
     immediate: true
   })
+  // <html lang> follows the text on screen, for screen readers, hyphenation and browser translation.
+  // VueUse has no helper for it (useTextDirection above sets `dir` on the same element).
+  watch(
+    shownLanguage,
+    (nextShownLanguage) => {
+      document.documentElement.lang = findLanguage(nextShownLanguage)?.htmlLang ?? 'en'
+    },
+    { immediate: true }
+  )
 
   /**
    * Text for `key` in the current language (from `src/locales`), or `fallbackText` until (or
@@ -71,27 +90,40 @@ export const useLocaleStore = defineStore('locale', () => {
     )
   }
 
-  /** Loads the current language's locale file; until then the text shows in English. */
-  async function loadTranslations(): Promise<void> {
+  /**
+   * Loads the chosen language's file and shows it. Until then, or if it fails, the text stays in
+   * the language already shown. `superseded`: a newer choice started meanwhile, which wins.
+   */
+  async function loadTranslations(): Promise<TranslationsLoadResult> {
+    const requestedLanguage = language.value
+    latestTranslationsRequestId += 1
+    const requestId = latestTranslationsRequestId
     isLoadingTranslations.value = true
     try {
-      await switchLocale(language.value)
+      await loadLocaleMessages(requestedLanguage)
+      if (requestId !== latestTranslationsRequestId) return 'superseded'
+      showLocale(requestedLanguage)
+      shownLanguage.value = requestedLanguage
+      return 'shown'
     } catch {
-      // The language's file didn't download: stay in English, which is built in.
-      await switchLocale(DEFAULT_LANGUAGE)
+      return requestId === latestTranslationsRequestId ? 'failed' : 'superseded'
     } finally {
-      isLoadingTranslations.value = false
+      if (requestId === latestTranslationsRequestId) isLoadingTranslations.value = false
     }
   }
 
   async function setLanguage(nextLanguage: LanguageCode): Promise<void> {
-    if (nextLanguage === language.value) return
+    // Compared with the language on screen too, so a language whose file failed can be picked again.
+    if (nextLanguage === language.value && nextLanguage === shownLanguage.value) return
     storedLanguage.value = nextLanguage
-    await loadTranslations()
+    const loadResult = await loadTranslations()
+    // Its file didn't download: go back to the language on screen, so the menu matches the text.
+    if (loadResult === 'failed') storedLanguage.value = shownLanguage.value
   }
 
   return {
     storedLanguage,
+    shownLanguage,
     isLoadingTranslations,
     language,
     isRtl,
