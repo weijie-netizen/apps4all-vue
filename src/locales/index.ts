@@ -26,11 +26,18 @@ const LOCALE_FILE_LOADERS = import.meta.glob<LocaleMessages>(['./*.json', '!./en
   import: 'default'
 })
 
-/** Loads `language`'s file (once) and switches the app to it. */
-export async function switchLocale(language: LanguageCode): Promise<void> {
-  if (!i18n.global.availableLocales.includes(language)) {
-    const loadLocaleFile = LOCALE_FILE_LOADERS[`./${language}.json`]
-    if (loadLocaleFile) i18n.global.setLocaleMessage(language, await loadLocaleFile())
-  }
+/**
+ * Loads `language`'s file once, without showing it, so the caller can check that the language is
+ * still wanted when the download finishes. Rejects when the file can't be downloaded; a later call
+ * tries again.
+ */
+export async function loadLocaleMessages(language: LanguageCode): Promise<void> {
+  if (i18n.global.availableLocales.includes(language)) return
+  const loadLocaleFile = LOCALE_FILE_LOADERS[`./${language}.json`]
+  if (loadLocaleFile) i18n.global.setLocaleMessage(language, await loadLocaleFile())
+}
+
+/** Shows the app in `language`, whose file `loadLocaleMessages` has loaded. */
+export function showLocale(language: LanguageCode): void {
   i18n.global.locale.value = language
 }

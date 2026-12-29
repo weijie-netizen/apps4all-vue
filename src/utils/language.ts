@@ -4,22 +4,22 @@ import type { LanguageCode, LanguageOption } from '@/types/locale'
 export const DEFAULT_LANGUAGE: LanguageCode = LANGUAGE_CODE.English
 
 export const LANGUAGES: LanguageOption[] = [
-  { code: LANGUAGE_CODE.English, nativeName: 'English', isRtl: false },
-  { code: LANGUAGE_CODE.Malay, nativeName: 'Bahasa Malaysia', isRtl: false },
-  { code: LANGUAGE_CODE.Arabic, nativeName: 'العربية', isRtl: true },
-  { code: LANGUAGE_CODE.Bulgarian, nativeName: 'Български', isRtl: false },
-  { code: LANGUAGE_CODE.Czech, nativeName: 'Čeština', isRtl: false },
-  { code: LANGUAGE_CODE.Dutch, nativeName: 'Nederlands', isRtl: false },
-  { code: LANGUAGE_CODE.Finnish, nativeName: 'Suomi', isRtl: false },
-  { code: LANGUAGE_CODE.French, nativeName: 'Français', isRtl: false },
-  { code: LANGUAGE_CODE.Georgian, nativeName: 'ქართული', isRtl: false },
-  { code: LANGUAGE_CODE.Greek, nativeName: 'Ελληνικά', isRtl: false },
-  { code: LANGUAGE_CODE.Indonesian, nativeName: 'Bahasa Indonesia', isRtl: false },
-  { code: LANGUAGE_CODE.Norwegian, nativeName: 'Norsk', isRtl: false },
-  { code: LANGUAGE_CODE.Polish, nativeName: 'Polski', isRtl: false },
-  { code: LANGUAGE_CODE.Romanian, nativeName: 'Română', isRtl: false },
-  { code: LANGUAGE_CODE.Spanish, nativeName: 'Español', isRtl: false },
-  { code: LANGUAGE_CODE.Swedish, nativeName: 'Svenska', isRtl: false }
+  { code: LANGUAGE_CODE.English, nativeName: 'English', isRtl: false, htmlLang: 'en' },
+  { code: LANGUAGE_CODE.Malay, nativeName: 'Bahasa Malaysia', isRtl: false, htmlLang: 'ms' },
+  { code: LANGUAGE_CODE.Arabic, nativeName: 'العربية', isRtl: true, htmlLang: 'ar' },
+  { code: LANGUAGE_CODE.Bulgarian, nativeName: 'Български', isRtl: false, htmlLang: 'bg' },
+  { code: LANGUAGE_CODE.Czech, nativeName: 'Čeština', isRtl: false, htmlLang: 'cs' },
+  { code: LANGUAGE_CODE.Dutch, nativeName: 'Nederlands', isRtl: false, htmlLang: 'nl' },
+  { code: LANGUAGE_CODE.Finnish, nativeName: 'Suomi', isRtl: false, htmlLang: 'fi' },
+  { code: LANGUAGE_CODE.French, nativeName: 'Français', isRtl: false, htmlLang: 'fr' },
+  { code: LANGUAGE_CODE.Georgian, nativeName: 'ქართული', isRtl: false, htmlLang: 'ka' },
+  { code: LANGUAGE_CODE.Greek, nativeName: 'Ελληνικά', isRtl: false, htmlLang: 'el' },
+  { code: LANGUAGE_CODE.Indonesian, nativeName: 'Bahasa Indonesia', isRtl: false, htmlLang: 'id' },
+  { code: LANGUAGE_CODE.Norwegian, nativeName: 'Norsk', isRtl: false, htmlLang: 'no' },
+  { code: LANGUAGE_CODE.Polish, nativeName: 'Polski', isRtl: false, htmlLang: 'pl' },
+  { code: LANGUAGE_CODE.Romanian, nativeName: 'Română', isRtl: false, htmlLang: 'ro' },
+  { code: LANGUAGE_CODE.Spanish, nativeName: 'Español', isRtl: false, htmlLang: 'es' },
+  { code: LANGUAGE_CODE.Swedish, nativeName: 'Svenska', isRtl: false, htmlLang: 'sv' }
 ]
 
 /** Browser language prefix → portal language. Order matters: the last match wins, as on the old site. */

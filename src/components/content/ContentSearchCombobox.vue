@@ -91,7 +91,10 @@ watch(
 )
 
 function onSearchInput(event: Event): void {
-  if (event.target instanceof HTMLInputElement) searchQuery.value = event.target.value
+  if (!(event.target instanceof HTMLInputElement)) return
+  searchQuery.value = event.target.value
+  // Esc closes the panel but leaves the box focused, so `focus` won't fire again: typing reopens it.
+  isFocused.value = true
 }
 
 function onResultSelected(selectedResult: SearchResult | null): void {

@@ -24,4 +24,6 @@ export interface LanguageOption {
   /** Name of the language in that language. */
   nativeName: string
   isRtl: boolean
+  /** Language tag for `<html lang>` (BCP 47), e.g. `ar`, `el`. */
+  htmlLang: string
 }
